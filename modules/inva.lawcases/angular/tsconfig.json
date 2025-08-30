@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.prod.json",
+  "compilerOptions": {
+    "paths": {
+      "@inva/law-cases": ["projects/law-cases/src/public-api.ts"],
+      "@inva/law-cases/config": [
+        "projects/law-cases/config/src/public-api.ts",
+      ]
+    }
+  }
+}

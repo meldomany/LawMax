@@ -1,0 +1,115 @@
+<div *ngIf="isOpen" class="modal fade show" style="display: block; background: rgba(0,0,0,0.5)" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-person-badge me-2"></i>
+          {{ lawyer.id ? (isEditMode ? 'Edit Lawyer' : 'View Lawyer Details') : 'Add New Lawyer' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="onClose()" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body">
+        <form [formGroup]="lawyerForm" (ngSubmit)="onSave()">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="name" 
+                  formControlName="name"
+                  [class.is-invalid]="hasError('name', 'required') || hasError('name', 'minlength')"
+                  placeholder="Enter full name">
+                <div *ngIf="hasError('name', 'required')" class="invalid-feedback">
+                  Name is required
+                </div>
+                <div *ngIf="hasError('name', 'minlength')" class="invalid-feedback">
+                  Name must be at least 2 characters long
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="position" class="form-label">Position <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="position" 
+                  formControlName="position"
+                  [class.is-invalid]="hasError('position', 'required')"
+                  placeholder="Enter position">
+                <div *ngIf="hasError('position', 'required')" class="invalid-feedback">
+                  Position is required
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="mobile" class="form-label">Mobile <span class="text-danger">*</span></label>
+                <input 
+                  type="tel" 
+                  class="form-control" 
+                  id="mobile" 
+                  formControlName="mobile"
+                  [class.is-invalid]="hasError('mobile', 'required') || hasError('mobile', 'pattern')"
+                  placeholder="Enter mobile number">
+                <div *ngIf="hasError('mobile', 'required')" class="invalid-feedback">
+                  Mobile number is required
+                </div>
+                <div *ngIf="hasError('mobile', 'pattern')" class="invalid-feedback">
+                  Please enter a valid mobile number
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="address" class="form-label">Address <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="address" 
+                  formControlName="address"
+                  [class.is-invalid]="hasError('address', 'required')"
+                  placeholder="Enter Address">
+                <div *ngIf="hasError('address', 'required')" class="invalid-feedback">
+                  Address is required
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onClose()" [disabled]="isSubmitting">
+          <i class="bi bi-x-circle me-1"></i>
+          Cancel
+        </button>
+        
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          (click)="onSave()"
+          [disabled]="!lawyerForm.valid || (lawyer.id && lawyerForm.pristine) || isSubmitting">
+          <span *ngIf="!isSubmitting">
+            <i class="bi bi-check-circle me-1"></i>
+            {{ lawyer.id ? 'Save Changes' : 'Create Lawyer' }}
+          </span>
+          <span *ngIf="isSubmitting">
+            <i class="bi bi-arrow-repeat spinner me-1"></i>
+            {{ lawyer.id ? 'Saving...' : 'Creating...' }}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isOpen" class="modal-backdrop fade show"></div>

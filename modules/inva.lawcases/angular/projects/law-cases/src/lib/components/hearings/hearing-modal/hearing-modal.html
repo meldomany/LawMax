@@ -1,0 +1,112 @@
+<div *ngIf="isOpen" class="modal fade show" style="display: block; background: rgba(0,0,0,0.5)" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-folder me-2"></i>
+          {{ hearing.id ? (isEditMode ? 'Edit Hearing' : 'View Hearing Details') : 'Add New Hearing' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="onClose()" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body">
+        <form [formGroup]="hearingForm" (ngSubmit)="onSave()">
+          <div class="row">            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="caseId" class="form-label">Case <span class="text-danger">*</span></label>
+                
+                <!-- Loading state -->
+                <div *ngIf="isLoadingCases" class="form-control">
+                  <div class="spinner-border spinner-border-sm" role="status">
+                    <span class="visually-hidden">Loading Cases...</span>
+                  </div>
+                  Loading Cases...
+                </div>
+                <select 
+                  *ngIf="!isLoadingCases"
+                  class="form-control" 
+                  id="caseId" 
+                  formControlName="caseId"
+                  [class.is-invalid]="hasError('caseId', 'required')">
+                  
+                  <option value="">-- Select a Case --</option>
+                  <option *ngFor="let case of cases" [value]="case.id">
+                    {{ case.number }}
+                  </option>
+                </select>
+
+                <div *ngIf="hasError('caseId', 'required')" class="invalid-feedback">
+                  Please select a case
+                </div>
+
+                <div *ngIf="!isEditMode && hearing.caseId" class="form-control-plaintext">
+                  {{ getCaseName(hearing.caseId) }}
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="decision" class="form-label">Decision <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="decision" 
+                  formControlName="decision"
+                  [class.is-invalid]="hasError('decision', 'required')"
+                  placeholder="Enter decision">
+                <div *ngIf="hasError('decision', 'required')" class="invalid-feedback">
+                  Decision is required
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  id="date" 
+                  formControlName="date"
+                  [class.is-invalid]="hasError('date', 'required')"
+                  [max]="maxDate"
+                  placeholder="Select date">
+                <div *ngIf="hasError('date', 'required')" class="invalid-feedback">
+                  Date is required
+                </div>
+                <small class="form-text text-muted">Select the case date</small>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onClose()" [disabled]="isSubmitting">
+          <i class="bi bi-x-circle me-1"></i>
+          Cancel
+        </button>
+        
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          (click)="onSave()"
+          [disabled]="!hearingForm.valid || (hearing.id && hearingForm.pristine) || isSubmitting || isLoadingCases">
+          <span *ngIf="!isSubmitting">
+            <i class="bi bi-check-circle me-1"></i>
+            {{ hearing.id ? 'Save Changes' : 'Create Hearing' }}
+          </span>
+          <span *ngIf="isSubmitting">
+            <i class="bi bi-arrow-repeat spinner me-1"></i>
+            {{ hearing.id ? 'Saving...' : 'Creating...' }}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isOpen" class="modal-backdrop fade show"></div>

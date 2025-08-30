@@ -1,0 +1,46 @@
+﻿{
+  "packages":[
+    {
+      "appRoutingModuleConfiguration":{
+        "imports":[
+          {
+            "names":[
+              "LAW_CASES_ROUTES"
+            ],
+            "namespace": "@inva/law-cases"
+          } 
+        ],
+        "routes":[
+          "{ path: 'law-cases', children: LAW_CASES_ROUTES,}"
+        ]
+      },
+      "appModuleConfiguration":{
+        "imports":[
+          {
+            "names":[
+              "provideLawCases"
+            ],
+            "namespace": "@inva/law-cases/config"
+          }
+        ],
+        "providerNames":[
+          "provideLawCases()"
+        ]
+      },
+      "tsJsonPathRecordConfigurations":[
+        {
+          "name": "@inva/law-cases",
+          "paths": [
+            "angular/projects/law-cases/src/public-api.ts"
+          ]
+        },
+        {
+          "name": "@inva/law-cases/config",
+          "paths": [
+            "angular/projects/law-cases/config/src/public-api.ts"
+          ]
+        }
+      ]
+    }
+  ]
+}

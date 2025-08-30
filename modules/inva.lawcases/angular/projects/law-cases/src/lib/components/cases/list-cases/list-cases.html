@@ -1,0 +1,122 @@
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="card-title mb-0">
+                <i class="bi bi-people-fill me-2"></i>
+                List of Cases
+            </h3>
+            <button class="btn btn-success" (click)="onAddCase()">
+                <i class="bi bi-plus-circle me-1"></i>
+                Add Case
+            </button>
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-md-2">
+                <select class="form-select form-select-sm" (change)="onPageSizeChange()" 
+                        [(ngModel)]="pageSize">
+                    <option value="5">5 per page</option>
+                    <option value="10">10 per page</option>
+                    <option value="20">20 per page</option>
+                    <option value="50">50 per page</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <span class="text-muted">
+                    Showing {{ getDisplayRange() }} entries
+                </span>
+            </div>
+        </div>
+
+        <div *ngIf="isLoading" class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading cases...</p>
+        </div>
+
+        <div *ngIf="!isLoading">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                    <th scope="col">Number</th>
+                    <th scope="col">Year</th>
+                    <th scope="col">Litigation Degree</th>
+                    <th scope="col">Final Verdict</th>
+                    <th scope="col" width="200">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let case of cases">
+                    <td class="fw-semibold">{{ case.number }}</td>
+                    <td>{{ case.year }}</td>
+                    <td>{{ case.litigationDegree }}</td>
+                    <td>{{ case.finalVerdict }}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm me-1" (click)="onEditCase(case)">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-info btn-sm me-1" (click)="onViewCase(case)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" (click)="onDeleteCase(case)" 
+                                [disabled]="isDeleting">
+                            <i class="bi bi-trash" *ngIf="!isDeleting"></i>
+                            <i class="bi bi-arrow-repeat spinner" *ngIf="isDeleting"></i>
+                        </button>
+                    </td>
+                    </tr>
+                    <tr *ngIf="cases.length === 0">
+                    <td colspan="4" class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                        No cases found. Click "Add Case" to get started.
+                    </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <nav *ngIf="totalPages > 1" aria-label="Cases pagination">
+                <ul class="pagination justify-content-center">
+                    <!-- First Page -->
+                    <li class="page-item" [class.disabled]="currentPage === 1">
+                    <a class="page-link" href="javascript:void(0)" (click)="onPageChange(1)">
+                        &laquo;
+                    </a>
+                    </li>
+
+                    <li class="page-item" [class.disabled]="currentPage === 1">
+                    <a class="page-link" href="javascript:void(0)" (click)="onPageChange(currentPage - 1)">
+                        &lsaquo;
+                    </a>
+                    </li>
+
+                    <li *ngFor="let page of pages" class="page-item" [class.active]="page === currentPage">
+                    <a class="page-link" href="javascript:void(0)" (click)="onPageChange(page)">
+                        {{ page }}
+                    </a>
+                    </li>
+
+                    <li class="page-item" [class.disabled]="currentPage === totalPages">
+                    <a class="page-link" href="javascript:void(0)" (click)="onPageChange(currentPage + 1)">
+                        &rsaquo;
+                    </a>
+                    </li>
+
+                    <li class="page-item" [class.disabled]="currentPage === totalPages">
+                    <a class="page-link" href="javascript:void(0)" (click)="onPageChange(totalPages)">
+                        &raquo;
+                    </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <lib-case-modal 
+            [case]="selectedCase"
+            [isEditMode]="isEditMode"
+            [isOpen]="isModalOpen"
+            (closed)="onModalClosed()"
+            (saved)="onModalSaved($event)">
+        </lib-case-modal>
+    </div>
+</div>

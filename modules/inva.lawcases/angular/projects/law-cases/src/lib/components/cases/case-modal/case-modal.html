@@ -1,0 +1,151 @@
+<div *ngIf="isOpen" class="modal fade show" style="display: block; background: rgba(0,0,0,0.5)" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-folder me-2"></i>
+          {{ case.id ? (isEditMode ? 'Edit Case' : 'View Case Details') : 'Add New Case' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="onClose()" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body">
+        <form [formGroup]="caseForm" (ngSubmit)="onSave()">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="number" class="form-label">Case Number <span class="text-danger">*</span></label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="number" 
+                  formControlName="number"
+                  [class.is-invalid]="hasError('number', 'required') || hasError('number', 'min')"
+                  placeholder="Enter case number"
+                  min="1">
+                <div *ngIf="hasError('number', 'required')" class="invalid-feedback">
+                  Case number is required
+                </div>
+                <div *ngIf="hasError('number', 'min')" class="invalid-feedback">
+                  Case number must be greater than 0
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  id="date" 
+                  formControlName="date"
+                  [class.is-invalid]="hasError('date', 'required')"
+                  [max]="maxDate"
+                  placeholder="Select date">
+                <div *ngIf="hasError('date', 'required')" class="invalid-feedback">
+                  Date is required
+                </div>
+                <small class="form-text text-muted">Select the case date</small>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="litigationDegree" class="form-label">Litigation Degree <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="litigationDegree" 
+                  formControlName="litigationDegree"
+                  [class.is-invalid]="hasError('litigationDegree', 'required')"
+                  placeholder="Enter litigation degree">
+                <div *ngIf="hasError('litigationDegree', 'required')" class="invalid-feedback">
+                  Litigation degree is required
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="finalVerdict" class="form-label">Final Verdict <span class="text-danger">*</span></label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="finalVerdict" 
+                  formControlName="finalVerdict"
+                  [class.is-invalid]="hasError('finalVerdict', 'required')"
+                  placeholder="Enter final verdict">
+                <div *ngIf="hasError('finalVerdict', 'required')" class="invalid-feedback">
+                  Final verdict is required
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="lawyerId" class="form-label">Lawyer <span class="text-danger">*</span></label>
+                
+                <div *ngIf="isLoadingLawyers" class="form-control">
+                  <div class="spinner-border spinner-border-sm" role="status">
+                    <span class="visually-hidden">Loading lawyers...</span>
+                  </div>
+                  Loading lawyers...
+                </div>
+
+                <select 
+                  *ngIf="!isLoadingLawyers"
+                  class="form-control" 
+                  id="lawyerId" 
+                  formControlName="lawyerId"
+                  [class.is-invalid]="hasError('lawyerId', 'required')">
+                  
+                  <option value="">-- Select a Lawyer --</option>
+                  <option *ngFor="let lawyer of lawyers" [value]="lawyer.id">
+                    {{ lawyer.name }} ({{ lawyer.position }})
+                  </option>
+                </select>
+
+                <div *ngIf="hasError('lawyerId', 'required')" class="invalid-feedback">
+                  Please select a lawyer
+                </div>
+
+                <div *ngIf="!isEditMode && case.lawyerId" class="form-control-plaintext">
+                  {{ getLawyerName(case.lawyerId) }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="onClose()" [disabled]="isSubmitting">
+          <i class="bi bi-x-circle me-1"></i>
+          Cancel
+        </button>
+        
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          (click)="onSave()"
+          [disabled]="!caseForm.valid || (case.id && caseForm.pristine) || isSubmitting || isLoadingLawyers">
+          <span *ngIf="!isSubmitting">
+            <i class="bi bi-check-circle me-1"></i>
+            {{ case.id ? 'Save Changes' : 'Create Case' }}
+          </span>
+          <span *ngIf="isSubmitting">
+            <i class="bi bi-arrow-repeat spinner me-1"></i>
+            {{ case.id ? 'Saving...' : 'Creating...' }}
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isOpen" class="modal-backdrop fade show"></div>

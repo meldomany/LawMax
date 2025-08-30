@@ -1,0 +1,55 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "cli": {
+    "analytics": false
+  },
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "dev-app": {
+      "projectType": "application",
+      "root": "projects/dev-app",
+      "sourceRoot": "projects/dev-app/src"
+    },
+    "law-cases": {
+      "projectType": "library",
+      "root": "projects/law-cases",
+      "sourceRoot": "projects/law-cases/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "projects/law-cases/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/law-cases/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/law-cases/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "projects/law-cases/src/test.ts",
+            "tsConfig": "projects/law-cases/tsconfig.spec.json",
+            "karmaConfig": "projects/law-cases/karma.conf.js"
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/law-cases/**/*.ts",
+              "projects/law-cases/**/*.html"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
